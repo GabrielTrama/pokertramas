@@ -112,6 +112,14 @@ button { cursor: pointer; }
 }
 .input:focus { border-color: var(--gold); outline: none; }
 .id-input { text-transform: uppercase; letter-spacing: .12em; font: 800 22px/1 var(--display); }
+.seg button.locked small::after { content: ' 🔒'; }
+.org-box { margin: -4px 0 14px; padding: 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.org-box p { margin: 0 0 10px; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.org-row { display: flex; gap: 8px; }
+.org-row input { flex: 1; min-width: 0; }
+.org-row .btn { white-space: nowrap; }
+.org-box .org-err { margin: 8px 0 0; color: #FF8A80; min-height: 0; }
+.org-box .org-err:empty { display: none; }
 .or { display: flex; align-items: center; gap: 12px; color: var(--muted); margin: 22px 0 16px; font-size: 13px; }
 .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .seg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; background: var(--panel); border-radius: 12px; border: 1px solid var(--line); margin-bottom: 12px; }
@@ -634,9 +642,17 @@ input[type=range] { width: 100%; accent-color: #FFB300; height: 32px; }
     <div class="or">ou crie uma mesa com esse ID e senha</div>
 
     <div class="seg seg3" role="group" aria-label="Modo de jogo">
-      <button id="modeT" aria-pressed="true">Torneio<small>reentrada</small></button>
-      <button id="modeS" aria-pressed="false">Spin &amp; Gold<small>prêmio sorteado</small></button>
+      <button id="modeT" aria-pressed="false">Torneio<small>reentrada</small></button>
+      <button id="modeS" aria-pressed="true">Spin &amp; Gold<small>prêmio sorteado</small></button>
       <button id="modeC" aria-pressed="false">Cash<small>recompra</small></button>
+    </div>
+    <div class="org-box" id="orgBox" hidden>
+      <p>Torneio e Cash são criados só pelo organizador. Para jogar um torneio, peça o nome e a senha da mesa e toque em "Entrar na mesa".</p>
+      <div class="org-row">
+        <input id="orgInput" class="input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Código do organizador">
+        <button id="orgBtn" class="btn btn-gold">Desbloquear</button>
+      </div>
+      <p class="org-err" id="orgErr" role="alert"></p>
     </div>
     <div class="spin-opts" id="spinOpts" hidden>
       <p>500 fichas, blinds 10/20 subindo a cada 3 min, sem reentrada. O prêmio do campeão é sorteado antes da 1ª mão.</p>
@@ -1374,7 +1390,35 @@ $('photoInput').onchange = async (e) => {
 $('nameInput').addEventListener('input', () => { if (!myPhoto) $('myAva').textContent = ($('nameInput').value || '?').slice(0, 1).toUpperCase(); });
 
 /* ---------- Lobby ---------- */
-let createMode = 'torneio';
+let createMode = 'spin';
+/* Torneio e Cash só para o organizador: o código não fica no app, só o resumo (hash) dele. */
+const ORG_HASH = '1b23da9e302ab2f36ce820d0aa49ff6e59b218c2c3287280a0d16b1c40bf50d3';
+const isOrg = () => lsGet('pt.org') === ORG_HASH;
+async function orgHash(code) {
+  const data = new TextEncoder().encode('pokertrama:' + code.trim().toLowerCase());
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+function renderOrgLock() {
+  const org = isOrg();
+  $('modeT').classList.toggle('locked', !org); $('modeC').classList.toggle('locked', !org);
+  if (org) $('orgBox').hidden = true;
+}
+async function unlockOrg() {
+  $('orgErr').textContent = '';
+  const code = $('orgInput').value;
+  if (!code.trim()) { $('orgInput').focus(); return; }
+  let h = '';
+  try { h = await orgHash(code); } catch { $('orgErr').textContent = 'Não deu para conferir o código neste aparelho.'; return; }
+  if (h !== ORG_HASH) { $('orgErr').textContent = 'Código errado.'; $('orgInput').select(); return; }
+  lsSet('pt.org', ORG_HASH);
+  $('orgInput').value = '';
+  renderOrgLock();
+  setCreateMode($('orgBox').dataset.want || 'torneio');
+  toast('Organizador liberado neste aparelho');
+}
+$('orgBtn').onclick = unlockOrg;
+$('orgInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') unlockOrg(); });
 let spinPreset = 'amigos';
 function setSpinPreset(p) {
   spinPreset = p;
@@ -1385,6 +1429,12 @@ $('presetG').onclick = () => setSpinPreset('gg');
 $('setBomb').onchange = () => { $('bombFields').hidden = !$('setBomb').checked; };
 $('modeS').onclick = () => setCreateMode('spin');
 function setCreateMode(m) {
+  if (m !== 'spin' && !isOrg()) {
+    $('orgBox').hidden = false; $('orgBox').dataset.want = m; $('orgErr').textContent = '';
+    setTimeout(() => $('orgInput').focus(), 50);
+    return;
+  }
+  $('orgBox').hidden = true;
   createMode = m;
   $('modeT').setAttribute('aria-pressed', m === 'torneio'); $('modeC').setAttribute('aria-pressed', m === 'cash');
   $('modeS').setAttribute('aria-pressed', m === 'spin');
@@ -1410,6 +1460,8 @@ function fillLobby() {
   if (hs) $('resumeId').textContent = hs.id.toUpperCase();
   $('lobbyErr').textContent = '';
   renderMyAva();
+  renderOrgLock();
+  if (createMode !== 'spin' && !isOrg()) setCreateMode('spin');
 }
 
 function readLobby() {
@@ -1441,6 +1493,7 @@ $('joinBtn').onclick = async () => {
 
 $('createBtn').onclick = async () => {
   const f = readLobby(); if (!f) return;
+  if (createMode !== 'spin' && !isOrg()) { setCreateMode(createMode); return; }
   if (lsGet('pt.host') && !confirm('Você tem uma mesa aberta salva. Criar outra descarta ela. Continuar?')) return;
   lobbyBusy(true, 'Abrindo a mesa…');
   const settings = {
@@ -2656,7 +2709,8 @@ if (typeof Peer === 'undefined' || !E) {
   document.body.innerHTML = '<p style="padding:24px">Não foi possível carregar o jogo. Reinstale o app.</p>';
   return;
 }
-setCreateMode('torneio');
+renderOrgLock();
+setCreateMode(isOrg() ? 'torneio' : 'spin');
 fillLobby();
 show('lobby');
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) {
