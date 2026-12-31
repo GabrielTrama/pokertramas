@@ -1,6 +1,7 @@
 // PokerTrama — guarda os arquivos do app para abrir rápido. O jogo em si precisa de internet.
-const CACHE = 'pokertramas-p2p-v6';
-const SHELL = ['./', 'index.html', 'engine.js', 'peerjs.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'abertura.webp', 'abertura-chamas.jpg', 'logo-mesa.webp',
+const CACHE = 'pokertramas-p2p-v7';
+const SHELL = ['./', 'index.html', 'engine.js', 'peerjs.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'abertura.webp', 'abertura-chamas.jpg', 'logo-mesa.webp', 'fundo-bar.webp',
+  'fonts/roboto-condensed-latin-500-normal.woff2', 'fonts/roboto-condensed-latin-700-normal.woff2',
   'fonts/big-shoulders-display-latin-600-normal.woff2', 'fonts/big-shoulders-display-latin-800-normal.woff2',
   'fonts/figtree-latin-400-normal.woff2', 'fonts/figtree-latin-500-normal.woff2',
   'fonts/figtree-latin-600-normal.woff2', 'fonts/figtree-latin-700-normal.woff2'];
