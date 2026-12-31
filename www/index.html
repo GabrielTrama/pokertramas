@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PokerTrama</title>
 <meta name="theme-color" content="#0A0B0E">
+<meta name="color-scheme" content="only dark">
 <meta name="description" content="Poker Texas Hold'em com os amigos. Entre com o ID da mesa e a senha.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -25,7 +26,9 @@
 @font-face { font-family: 'Figtree'; font-weight: 600; font-display: swap; src: url(fonts/figtree-latin-600-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Figtree'; font-weight: 700; font-display: swap; src: url(fonts/figtree-latin-700-normal.woff2) format('woff2'); }
 
+@media (prefers-color-scheme: dark) { :root { --scheme: dark; } }
 :root {
+  color-scheme: only dark;
   --bg: #0A0B0E;
   --panel: #15181D;
   --panel-2: #1D2128;
@@ -244,15 +247,15 @@ details.settings summary { cursor: pointer; padding: 6px 0; }
 .card {
   --w: 46px; --bg1: #2B2B2B; --bg2: #111; --edge: #555;
   width: var(--w); height: calc(var(--w) * 1.42); border-radius: calc(var(--w) * .1);
-  background: linear-gradient(170deg, var(--bg1) 0%, var(--bg2) 100%); color: #fff;
+  background: linear-gradient(160deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 38%), linear-gradient(170deg, var(--bg1) 0%, var(--bg2) 100%); color: #fff;
   position: relative; flex: none; overflow: hidden;
   box-shadow: inset 0 0 0 1.5px var(--edge), 0 3px 8px rgba(0,0,0,.5);
   font-family: Georgia, 'Times New Roman', 'Noto Serif', serif; font-weight: 700; line-height: 1;
 }
-.card.sh { --bg1: #C8242C; --bg2: #8E0F16; --edge: #E0555B; }
-.card.sd { --bg1: #2B62B8; --bg2: #173F85; --edge: #5487D6; }
-.card.sc { --bg1: #24993A; --bg2: #146B24; --edge: #4CC260; }
-.card.ss { --bg1: #2E2E2E; --bg2: #121212; --edge: #5A5A5A; }
+.card.sh { --bg1: #F2333B; --bg2: #C9141D; --edge: #FF7A80; }
+.card.sd { --bg1: #2E8BFF; --bg2: #1260D6; --edge: #7DB6FF; }
+.card.sc { --bg1: #2BC157; --bg2: #149338; --edge: #74E394; }
+.card.ss { --bg1: #4A4D55; --bg2: #1E2024; --edge: #8A8E96; }
 .card .r { position: absolute; left: 9%; top: 5%; font-size: calc(var(--w) * .40); letter-spacing: -.04em; }
 .card .s1 { position: absolute; left: 8%; top: 34%; font-size: calc(var(--w) * .38); font-family: 'Segoe UI Symbol', 'Noto Sans Symbols2', 'DejaVu Sans', sans-serif; }
 .card .big { position: absolute; right: 7%; bottom: 3%; font-size: calc(var(--w) * .64); letter-spacing: -.07em; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
@@ -262,7 +265,7 @@ details.settings summary { cursor: pointer; padding: 6px 0; }
     repeating-linear-gradient(45deg, #B3121B 0 3px, #8E0D14 3px 6px);
   box-shadow: inset 0 0 0 2px #F2B33D, inset 0 0 0 4px #7A0A10, 0 3px 8px rgba(0,0,0,.45);
 }
-.card.dim { filter: brightness(.5) saturate(.6); }
+.card.dim { filter: brightness(.62) saturate(.8); }
 .card.win { box-shadow: 0 0 0 2px var(--gold-hi), 0 0 16px rgba(255,215,114,.75); transform: translateY(-4px); }
 .card.deal { animation: flipin .35s ease-out both; }
 @keyframes flipin { from { transform: rotateY(90deg) translateY(-10px); opacity: .2; } }
@@ -663,10 +666,22 @@ input[type=range] { width: 100%; accent-color: #FFB300; height: 32px; }
 .pot-pill small { display: inline; font: 700 15px var(--cond); color: #FFD54A; }
 .pot-pill b { font: 700 15px var(--cond); color: #FFD54A; letter-spacing: 0; }
 .dealer { background: radial-gradient(circle at 40% 35%, #FFE680, #F2BE16); box-shadow: 0 2px 4px rgba(0,0,0,.6), inset 0 0 0 2px #C99A00; font-family: var(--cond); font-weight: 700; }
+
+/* celular (em pé): mesa em cápsula, centralizada, como nos apps de poker */
+.table-wrap { container-type: size; }
+.rail {
+  inset: auto; left: 50%; top: 48%; transform: translate(-50%, -50%);
+  width: min(74cqw, calc(84cqh * .6)); aspect-ratio: .6;
+}
+.rail, .rail::before, .felt, .felt::after { border-radius: 9999px; }
+.felt { inset: 12px; }
+.felt::after { inset: 4.5% 7%; }
+.center { top: 47%; }
 /* barra de cima fina e quadro de informações do torneio */
 .topbar { background: #121212; }
 .tinfo { display: none; }
 
+#seats.tight .bet .stackc { zoom: .82; } #seats.tight .bet .pill { font-size: 13px; }
 @media (max-width: 380px) { .bet .stackc { zoom: .8; } .bet .pill { font-size: 13px; } .pot-pill { padding: 4px 12px; } }
 @media (min-width: 760px) {
   #game { --u: min(1vw, 2.04vh); }
@@ -685,7 +700,7 @@ input[type=range] { width: 100%; accent-color: #FFB300; height: 32px; }
   /* mesa: estádio do mesmo tamanho e formato da foto */
   .rail {
     inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    height: min(67.8%, calc(88vw / 1.814)); aspect-ratio: 1110 / 612; width: auto;
+    height: min(67.8cqh, calc(88cqw / 1.814)); aspect-ratio: 1110 / 612; width: auto;
   }
   .rail, .rail::before, .felt, .felt::after { border-radius: 9999px; }
   .rail::before { inset: calc(var(--u) * .55); }
@@ -1774,14 +1789,23 @@ const SLOTS = {
   6: ['H', 'L6', 'UL6', 'T', 'UR6', 'R6'], 7: ['H', 'LL', 'L', 'UL', 'UR', 'R', 'LR'],
   8: ['H', 'LL', 'L', 'UL', 'T', 'UR', 'R', 'LR'], 9: ['H', 'LL', 'L', 'UL', 'TL', 'TR', 'UR', 'R', 'LR'],
 };
+const PP = {
+  H: [.5, 1.0], T: [.5, .045], TL: [.17, .11], TR: [.83, .11], L1: [0, .29], L2: [0, .745], R1: [1, .29], R2: [1, .745],
+  BL: [.15, .935], BR: [.85, .935],
+};
+// os lugares dos lados ficam acima ou abaixo da linha das cartas da mesa, para não cobri-las
+const PSLOTS = {
+  1: ['H'], 2: ['H', 'T'], 3: ['H', 'L1', 'R1'], 4: ['H', 'L1', 'T', 'R1'], 5: ['H', 'L2', 'TL', 'TR', 'R2'],
+  6: ['H', 'L2', 'L1', 'T', 'R1', 'R2'], 7: ['H', 'L2', 'L1', 'TL', 'TR', 'R1', 'R2'],
+  8: ['H', 'L2', 'L1', 'TL', 'T', 'TR', 'R1', 'R2'], 9: ['H', 'BL', 'L2', 'L1', 'TL', 'TR', 'R1', 'R2', 'BR'],
+};
 const wideTable = (wrap) => wrap.clientWidth >= 760 && wrap.clientWidth > wrap.clientHeight * 1.1;
 function seatPos(j, n, wrap) {
-  if (wideTable(wrap)) {
-    const rail = wrap.querySelector('.rail'), W = wrap.clientWidth, H = wrap.clientHeight;
-    const rw = rail.offsetWidth, rh = rail.offsetHeight, rl = (W - rw) / 2, rt = (H - rh) / 2;
-    const [u, v] = P[(SLOTS[n] || SLOTS[9])[j]] || P.H;
-    return { x: (rl + u * rw) / W * 100, y: (rt + v * rh) / H * 100 };
-  }
+  const rail = wrap.querySelector('.rail'), W = wrap.clientWidth, H = wrap.clientHeight;
+  const wr = wrap.getBoundingClientRect(), rr = rail.getBoundingClientRect();
+  const wide = wideTable(wrap);
+  const [u, v] = wide ? (P[(SLOTS[n] || SLOTS[9])[j]] || P.H) : (PP[(PSLOTS[n] || PSLOTS[9])[j]] || PP.H);
+  if (rr.width) return { x: (rr.left - wr.left + u * rr.width) / W * 100, y: (rr.top - wr.top + v * rr.height) / H * 100 };
   const ang = (90 + j * 360 / n) * Math.PI / 180;
   const rx = 50 - 11;
   const ry = 50 - (wrap.clientHeight < 500 ? 11 : 9);
@@ -1826,7 +1850,7 @@ function render() {
     const { x, y } = seatPos(order.indexOf(i), order.length, wrap);
     const isMe = i === my;
     let { bx, by } = betPos(x, y, isMe);
-    if (wideTable(wrap)) { // computador: a aposta fica no caminho entre o jogador e o centro da mesa
+    { // a aposta fica no caminho entre o jogador e o centro da mesa
       const k = isMe ? .42 : .36;
       bx = x + (50 - x) * k; by = y + (46 - y) * k + (isMe ? 0 : 2);
     }
@@ -1908,8 +1932,9 @@ function render() {
   const pr = $('pot').getBoundingClientRect(), wr = wrap.getBoundingClientRect();
   g.pot = pr.width ? { x: pr.left - wr.left + pr.width / 2, y: pr.top - wr.top + pr.height / 2 } : { x: W / 2, y: H * 0.42 };
   geo = g;
-  placeDealer(wrap, g);
+  $('seats').classList.toggle('tight', !wideTable(wrap) && order.length >= 8);
   placeBets(wrap, g);
+  placeDealer(wrap, g);
 
   let msg = '';
   const isHost = mode === 'host';
@@ -2095,6 +2120,7 @@ function placeBets(wrap, g) {
     }
     if (!best) best = { x: sx + dx * .5, y: sy + dy * .5 };
     obs.push({ l: best.x - bw, t: best.y - bh, r: best.x + bw, b: best.y + bh });
+    p.bx = best.x; p.by = best.y; // o botão do dealer desvia da posição final
     el.style.left = (best.x / W * 100) + '%';
     el.style.top = (best.y / H * 100) + '%';
   }
